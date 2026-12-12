@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-nuclear-equations-balancer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nuclear equations by Amer Karim: alpha, beta-minus, beta-plus and gamma emission worked out nuclide by nuclide, a chain of decays, the missing nuclide solved from the conservation of mass number and charge, and a balance check on both sides",
+  "type": "commonjs",
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

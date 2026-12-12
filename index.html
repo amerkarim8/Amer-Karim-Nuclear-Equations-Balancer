@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Nuclear Equations Balancer</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{direction:rtl;text-align:center;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1rem}
+.big .ltr{display:inline-block;direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Nuclear Equations Balancer</h1>
+  <p>تحلل ألفا وبيتا وجاما نواة نواة، والمجهول في المعادلة النووية من قانوني حفظ العدد الكتلي والشحنة</p>
+</header>
+<main>
+
+<section>
+  <h2>1) تحلل نواة واحدة</h2>
+  <div class="grid">
+    <div><label for="z1">العدد الذري Z</label><input id="z1" value="92"></div>
+    <div><label for="a1">العدد الكتلي A</label><input id="a1" value="238"></div>
+    <div><label for="kind1">نوع التحلل</label>
+      <select id="kind1">
+        <option value="alpha">ألفا</option>
+        <option value="betaMinus">بيتا سالب</option>
+        <option value="betaPlus">بيتا موجب</option>
+        <option value="gamma">جاما</option>
+      </select>
+    </div>
+  </div>
+  <button onclick="runDecay()">احسب</button>
+  <div id="decayout"></div>
+  <p class="hint">ألفا: Z − 2 و A − 4 · بيتا سالب: Z + 1 والعدد الكتلي ثابت · بيتا موجب: Z − 1 · جاما: مفيش تغير في Z أو A.</p>
+</section>
+
+<section>
+  <h2>2) سلسلة تحلل</h2>
+  <div class="grid">
+    <div><label for="z2">العدد الذري Z</label><input id="z2" value="92"></div>
+    <div><label for="a2">العدد الكتلي A</label><input id="a2" value="238"></div>
+    <div><label for="kind2">نوع التحلل</label>
+      <select id="kind2">
+        <option value="alpha">ألفا</option>
+        <option value="betaMinus">بيتا سالب</option>
+        <option value="betaPlus">بيتا موجب</option>
+      </select>
+    </div>
+    <div><label for="steps2">عدد الخطوات</label><input id="steps2" value="3"></div>
+  </div>
+  <button onclick="runChain()">احسب</button>
+  <div id="chainout"></div>
+  <p class="hint">كل خطوة بتشتغل على النواة الناتجة من اللي قبلها، والسلسلة بتقف لو النواة الناتجة مستحيلة.</p>
+</section>
+
+<section>
+  <h2>3) المجهول في معادلة نووية</h2>
+  <div class="grid">
+    <div><label for="zl">مجموع Z على الشمال</label><input id="zl" value="92"></div>
+    <div><label for="al">مجموع A على الشمال</label><input id="al" value="238"></div>
+    <div><label for="zr">مجموع Z على اليمين</label><input id="zr" value="90"></div>
+    <div><label for="ar">مجموع A على اليمين</label><input id="ar" value="234"></div>
+  </div>
+  <button onclick="runMissing()">احسب</button>
+  <div id="missout"></div>
+  <p class="hint">المجهول = الفرق بين الطرفين: Z = شمال − يمين، و A = شمال − يمين. مثال 238 = 234 + 4 بيطلع جسيم ألفا.</p>
+</section>
+
+</main>
+<footer>Amer Karim — Nuclear Equations Balancer. كل رقم على الصفحة من lib.js نفسه الذي تشتغل عليه الاختبارات.</footer>
+<script src="lib.js"></script>
+<script>
+function num(id){var v=document.getElementById(id).value.trim();if(v===''){throw new Error('الحقل فاضي');}return Number(v);}
+function val(id){return document.getElementById(id).value;}
+function row(k,v){return '<tr><td>'+k+'</td><td class="num">'+v+'</td></tr>';}
+function fail(id,e){document.getElementById(id).innerHTML='<p class="err">'+e.message+'</p>';}
+function runDecay(){
+  try{
+    var r=NuclearEquations.decay({z:num('z1'),a:num('a1')},val('kind1'));
+    document.getElementById('decayout').innerHTML='<table>'+
+      row('النواة الأم',NuclearEquations.label(r.parent))+
+      row('النواة الناتجة',r.daughterLabel)+
+      row('الجسيم المنبعث',r.particle.symbol+' — '+r.particle.ar)+
+      row('المعادلة',r.equation)+
+      '</table>'+
+      '<p class="big"><span class="ltr">'+r.equation+'</span></p>';
+  }catch(e){fail('decayout',e);}
+}
+function runChain(){
+  try{
+    var steps=NuclearEquations.chain({z:num('z2'),a:num('a2')},val('kind2'),num('steps2'));
+    var html='<table><tr><th>الخطوة</th><th>النواة الناتجة</th><th>المعادلة</th></tr>';
+    for(var i=0;i<steps.length;i++){
+      html+='<tr><td class="num">'+(i+1)+'</td><td>'+steps[i].daughterLabel+'</td><td class="num">'+steps[i].equation+'</td></tr>';
+    }
+    document.getElementById('chainout').innerHTML=html+'</table>';
+  }catch(e){fail('chainout',e);}
+}
+function runMissing(){
+  try{
+    var left=[{z:num('zl'),a:num('al')}], right=[{z:num('zr'),a:num('ar')}];
+    var m=NuclearEquations.missing(left,right);
+    var b=NuclearEquations.balance(left,right);
+    document.getElementById('missout').innerHTML='<table>'+
+      row('المجهول',m.label)+
+      row('Z للمجهول',String(m.z))+
+      row('A للمجهول',String(m.a))+
+      row('العدد الكتلي متوازن؟',b.massBalanced?'أيوه':'لأ، الفرق '+b.massDifference)+
+      row('الشحنة متوازنة؟',b.chargeBalanced?'أيوه':'لأ، الفرق '+b.chargeDifference)+
+      '</table>';
+  }catch(e){fail('missout',e);}
+}
+</script>
+</html>
