@@ -97,7 +97,8 @@ function runDecay(){
     document.getElementById('decayout').innerHTML='<table>'+
       row('النواة الأم',NuclearEquations.label(r.parent))+
       row('النواة الناتجة',r.daughterLabel)+
-      row('الجسيم المنبعث',r.particle.symbol+' — '+r.particle.ar)+
+      row('رمز الجسيم المنبعث',r.particle.symbol)+
+      row('وصف الجسيم',r.particle.ar)+
       row('المعادلة',r.equation)+
       '</table>'+
       '<p class="big"><span class="ltr">'+r.equation+'</span></p>';
